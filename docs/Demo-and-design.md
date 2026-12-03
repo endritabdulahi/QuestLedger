@@ -22,7 +22,10 @@ Draw `Addon → Tracker → Planner → Atlas`. Below Planner, draw `Graph` and 
 | Interface Segregation | `Atlas.round` receives the road and stage graph plus required edge keys. It needs no quest log, map API or frame methods. |
 | Dependency Inversion | `Tracker.snapshot(rows, completed)` consumes normalized rows and a completion callback. The game shell supplies the API-dependent callback and tests supply a simple function. |
 | Facade | `Tracker.route(start, state)` gives the UI a one-call path through map construction and planning. |
-| Adapter | `Addon.lua` normalizes modern and legacy quest-log records before passing them to Tracker. |
-| Factory function | `Catalog.buildGraph()` centralizes construction and configuration of the graph. Callers receive a ready-to-use graph through the same function. |
+| Adapter | `QuestLog.read` normalizes modern and legacy quest-log records before passing them to Tracker. |
+| Factory Method | `Reader.read` calls `createRow(index)`. ModernReader and LegacyReader override the method to create normalized records using their respective APIs. |
+| Chain of Responsibility | The modern handler claims supported quest-log reads. It passes the environment to the legacy handler when the modern API is unavailable. |
 
 **Why exact at all?** It supplies a small-instance reference, checks feasibility and reveals the heuristic cost gap. **Why cap exact?** The number of stage sequences grows with the quest count. **How is success tested?** The Lua suite checks continuity, stage order and the reconstructed minimum across all 384 Northshire profiles and starts.
+
+The in-game log path is `Addon → QuestLog.read → modern → legacy (fallback)`. Draw Reader above ModernReader and LegacyReader. Label their shared method `createRow(index)`.

@@ -7,5 +7,6 @@ PASS Disconnected objectives are reported
 PASS Duplicate locations remain distinct actions
 PASS Live tracker distinguishes ready, active, completed and unknown
 PASS Finishing each suggested stage eventually empties the demo
+PASS Quest log handlers prefer modern data and fall back to legacy
 PASS In-game shell loads, handles events and slash commands with mock APIs
-10 suites passed.
+11 suites passed.

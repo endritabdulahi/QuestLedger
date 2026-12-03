@@ -1,4 +1,5 @@
 local Q=dofile("offline/load.lua")
+dofile("QuestLedger/QuestLog.lua")
 local count=0
 local function test(name,fn) fn();count=count+1;print("PASS "..name) end
 local graph,qs=Q.Catalog.buildGraph(),Q.Catalog.quests
@@ -83,6 +84,32 @@ test("Finishing each suggested stage eventually empties the demo",function()
     local state=Q.Catalog.demoState();local pos="Gate"
     for i=1,9 do local step=assert(Q.Tracker.route(pos,state).steps[1]);pos=step.place;Q.Tracker.advance(step,state) end
     assert(#Q.Tracker.route(pos,state).steps==0)
+end)
+test("Quest log handlers prefer modern data and fall back to legacy",function()
+    local env={
+        C_QuestLog={
+            GetNumQuestLogEntries=function() return 3 end,
+            GetInfo=function(i)
+                return ({
+                    {isHeader=true,questID=15},
+                    {questID=7,title="Camp"},
+                    {questID=33,title="Wolves"},
+                })[i]
+            end,
+            IsComplete=function(id) return id==7 end,
+        },
+        GetNumQuestLogEntries=function() return 2 end,
+        GetQuestLogTitle=function(i)
+            if i==1 then return "Header",nil,nil,true,nil,nil,nil,7 end
+            return "Echo",nil,nil,false,nil,1,nil,15
+        end,
+    }
+    local rows=Q.QuestLog.read(env)
+    assert(#rows==2 and rows[1].id==7 and rows[1].ready and rows[2].id==33 and not rows[2].ready)
+    env.C_QuestLog.GetInfo=nil
+    rows=Q.QuestLog.read(env)
+    assert(#rows==1 and rows[1].id==15 and rows[1].ready)
+    assert(#Q.QuestLog.read({})==0)
 end)
 test("In-game shell loads, handles events and slash commands with mock APIs",function()
     local frames,strings={},{}

@@ -8,4 +8,5 @@ Atlas.lua
 Catalog.lua
 Planner.lua
 Tracker.lua
+QuestLog.lua
 Addon.lua

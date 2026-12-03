@@ -18,25 +18,6 @@ local function button(label,x,width,callback)
     return b
 end
 local demo,current,currentStart,exactMode
-local function logRows()
-    local rows={}
-    if C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo then
-        for i=1,C_QuestLog.GetNumQuestLogEntries() do
-            local info=C_QuestLog.GetInfo(i)
-            if info and not info.isHeader and info.questID then
-                local ready=C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(info.questID)
-                if not ready and C_QuestLog.IsComplete then ready=C_QuestLog.IsComplete(info.questID) end
-                rows[#rows+1]={id=info.questID,title=info.title,ready=ready==true or ready==1}
-            end
-        end
-    elseif GetNumQuestLogEntries and GetQuestLogTitle then
-        for i=1,GetNumQuestLogEntries() do
-            local name,_,_,header,_,complete,_,id=GetQuestLogTitle(i)
-            if id and not header then rows[#rows+1]={id=id,title=name,ready=complete==1} end
-        end
-    end
-    return rows
-end
 local function liveStart()
     if QuestLedgerState and QuestLedgerState.start then return QuestLedgerState.start,"manual" end
     if C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition then
@@ -58,7 +39,7 @@ local function refresh()
     if demo then
         state=demo.state;unknown={};start=demo.place;origin="demo";mode="DEMO"
     else
-        state,unknown=Q.Tracker.snapshot(logRows(),function(id)
+        state,unknown=Q.Tracker.snapshot(Q.QuestLog.read(_G),function(id)
             return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id)
         end)
         start,origin=liveStart();mode="LIVE"

@@ -1,5 +1,117 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuestLedger · Northshire route planner</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3eee4;color:#352f29;font:15px/1.5 'Segoe UI',Arial,sans-serif}header{background:#262f32;color:#fcf3df;padding:17px 5vw;font-size:22px;font-family:Georgia}main{max-width:1250px;margin:auto;padding:34px 5vw}h1,h2,p{margin:0}h1{font:normal clamp(36px,5vw,64px)/1.1 Georgia,serif;letter-spacing:-2px}h2{font:normal 25px/1.2 Georgia,serif}p{color:#5e625d}.intro{margin:10px 0 23px}.toolbar,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,select{border:1px solid #b6b5a7;background:#fffaf1;color:#34362d;border-radius:4px;font:inherit;padding:7px 13px;cursor:pointer}.primary{background:#445e4a;color:white}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}.map,.list{background:#fbf8f0;border:1px solid #ccc7b9;border-radius:7px;padding:19px}.map svg{width:100%;height:auto;max-height:300px;background:#e8e8d6;margin:10px 0}.map line{stroke:#abae97;stroke-width:3}.map line.used{stroke:#a36b39;stroke-width:5}.map circle{fill:#fbf6e6;stroke:#556653;stroke-width:2}.map circle.current{fill:#457456}.map text{font:13px 'Segoe UI',sans-serif;fill:#263c31;paint-order:stroke;stroke:#e8e8d6;stroke-width:3px}.summary{font-size:14px;margin:5px 0 12px}.rows{list-style:none;counter-reset:step;padding:0;margin:14px 0}.rows li{counter-increment:step;display:grid;grid-template-columns:22px 1fr auto;border-top:1px solid #ddd6c7;padding:5px 0;align-items:center;font-size:13px}.rows li:before{content:counter(step);font-family:Georgia}.rows small{color:#656758}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#6c674f;margin-bottom:6px}#timing{font-weight:bold}#walk{padding-left:20px}button:disabled{opacity:.5}details{margin-top:10px}@media(max-width:760px){.columns{grid-template-columns:1fr}.map svg{max-height:220px}}
+
+/* QuestLedger demo presentation */
+:root {
+  color-scheme: light;
+  --night:#15241f; --forest:#202f28; --ink:#243029; --muted:#536158;
+  --paper:#f7f2e7; --line:#d9d3c3; --copper:#bd6b39; --mint:#bdd9ba;
+}
+body {
+  background:radial-gradient(ellipse at 80% 6%,#35473a 0,transparent 39rem),var(--night);
+  color:var(--paper);
+  font:15px/1.55 "Cabinet Grotesk","Segoe UI",system-ui,sans-serif;
+}
+header {
+  position:relative; display:flex; align-items:center; gap:12px;
+  min-height:72px; padding:15px max(5vw,20px);
+  color:#f6f0e1; background:#101c18;
+  border-bottom:1px solid #ffffff22;
+  font:700 21px/1 "Cabinet Grotesk","Segoe UI",system-ui,sans-serif;
+  letter-spacing:-.025em;
+}
+header::before {
+  content:""; width:23px; height:23px; flex:none;
+  border:1px solid #c3956f; border-radius:50%;
+  background:linear-gradient(135deg,transparent 45%,#c3956f 46% 54%,transparent 55%) center/12px 12px no-repeat;
+}
+main {
+  position:relative; isolation:isolate; max-width:1440px;
+  padding:clamp(42px,7vw,108px) max(5vw,17px) 56px; overflow-x:clip;
+}
+main::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  top:-150px; right:-130px; width:min(66rem,85%); height:550px;
+  background:repeating-radial-gradient(ellipse at 76% 58%,transparent 0 22px,#a6bc8d20 23px 24px,transparent 25px 35px);
+  transform:rotate(-14deg); mask-image:linear-gradient(105deg,transparent 2%,#000 55%,transparent 99%);
+}
+main>.eyebrow {color:#c6d5b8;margin-bottom:16px;font-size:11px;font-weight:750}
+h1 {
+  max-width:68rem;
+  font:700 clamp(2.35rem,6.6vw,6.15rem)/.99 "Cabinet Grotesk","Segoe UI",system-ui,sans-serif;
+  letter-spacing:-.065em; text-wrap:balance;
+}
+.intro {max-width:45ch;margin:21px 0 33px;color:#d3ddd0;font-size:clamp(1rem,1.6vw,1.15rem)}
+.toolbar {
+  position:relative; padding:13px 16px; gap:12px 20px;
+  border:1px solid #ffffff28; border-radius:13px;
+  background:#23352cef; color:#e3eadc;
+}
+.toolbar label {display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+.toolbar #reset {margin-left:auto}
+button,select {
+  padding:8px 12px; border-radius:7px; border:1px solid #afad9e;
+  background:#fff9ee; color:#26372d; font-weight:650;
+  transition:background-color .18s,border-color .18s,box-shadow .18s;
+}
+.toolbar button,.toolbar select {background:#34483b;color:#f8f3e7;border-color:#8a9b8a}
+.toolbar button:hover,.toolbar select:hover {background:#415747}
+button:focus-visible,select:focus-visible,summary:focus-visible {outline:3px solid #c7894e;outline-offset:3px}
+.columns {
+  display:grid; grid-auto-flow:dense; grid-template-columns:minmax(0,1.07fr) minmax(0,1fr); gap:1px;
+  margin:14px 0 20px; border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  background:var(--line); box-shadow:0 20px 60px #10191566;
+}
+.map,.list {color:var(--ink);border:0;border-radius:0;padding:clamp(15px,2.55vw,36px);min-width:0}
+.map {background:#ebe8d8}
+.list {background:var(--paper);display:flex;flex-direction:column}
+.map .eyebrow,.list .eyebrow {display:none}
+h2 {font:750 clamp(1.42rem,2.6vw,2.48rem)/1.13 "Cabinet Grotesk","Segoe UI",system-ui,sans-serif;letter-spacing:-.045em}
+.map svg {
+  display:block;margin:18px 0 13px;max-height:none;
+  border:1px solid #c5cbb5;border-radius:13px;background:
+    repeating-radial-gradient(ellipse at 14% 90%,transparent 0 16px,#bac5a879 17px 18px,transparent 19px 26px),
+    radial-gradient(ellipse at 73% 24%,#eef1d9 0,#dce3cb 75%);
+}
+.map line {stroke:#758675;stroke-width:2}
+.map line.used {stroke:#a95529;stroke-width:5}
+.map circle {fill:#fff8e7;stroke:#485e4a;stroke-width:2}
+.map circle.current {fill:#32714c;stroke:#204d37;stroke-width:2.4}
+.map text {font:700 12px "Segoe UI",system-ui,sans-serif;fill:#203e2e;stroke:#e2e9d4;stroke-width:3.5px}
+.summary {color:#3c5043;margin:0 0 14px;font-size:13px}
+details {border-top:1px solid #bec5b3;padding-top:10px;color:#33473c}
+details summary {font-weight:720;cursor:pointer}
+#walk {margin-bottom:0;font-size:13px}
+#timing {color:#405447;margin:9px 0 1px;font-size:13px;font-variant-numeric:tabular-nums}
+.rows {margin:14px 0 20px}
+.rows li {
+  grid-template-columns:25px minmax(0,1fr) auto;gap:7px;padding:8px 0;border-color:#dfd8ca;
+  font-size:13px;line-height:1.35;
+}
+.rows li::before {
+  width:21px;height:21px;display:grid;place-items:center;border-radius:50%;
+  background:#ebe6d7;color:#536454;font:700 10px/1 "Segoe UI",system-ui,sans-serif;
+}
+.rows small {color:#46584d;white-space:nowrap;font-variant-numeric:tabular-nums}
+.actions {margin-top:auto}
+.primary {border-color:#204c37;background:#204c37;color:#fffdf4;padding:11px 16px;min-height:42px}
+.primary:hover:not(:disabled) {background:#30654c;box-shadow:0 3px 12px #204c3744}
+button:disabled {opacity:.68;cursor:default}
+#message {color:#d5e7d4}
+@media(max-width:760px) {
+  .columns {grid-template-columns:minmax(0,1fr)}
+  .map svg {max-height:310px}
+}
+@media(max-width:480px) {
+  header {min-height:60px}
+  .toolbar {gap:11px;padding:12px}
+  .toolbar #reset {margin-left:0}
+  .rows li {font-size:12px}
+  .toolbar label {flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;animation:none!important}
+}
 </style></head><body><header>QuestLedger</header><main><p class="eyebrow">World of Warcraft Forever · Offline demo</p><h1>Northshire quest route</h1><p class="intro">Plan three local quests. Complete a stage to move your character and recalculate the remaining route.</p>
 <div class="toolbar"><label>Start <select id="start"></select></label><label>Planner <select id="method"><option value="atlas">Atlas</option><option value="exact">Exact minimum</option></select></label><button id="reset">Reset scenario</button></div>
 <div class="columns"><section class="map"><p class="eyebrow">Travel graph</p><h2>Northshire Valley</h2><svg id="map" viewBox="0 0 440 265" role="img" aria-label="Diagram of six Northshire locations and the planned roads"></svg><p class="summary">Green marks your current position. Copper roads belong to the selected route. Edge weights are estimated walking seconds.</p><details><summary>Walking directions</summary><ol id="walk"></ol></details></section>

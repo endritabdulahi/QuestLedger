@@ -15,7 +15,7 @@ On Windows x64, **Start-Demo.cmd** runs the Lua planner interactively. Press Ent
 3. Type `/ql demo`, `/ql compare`, then try `/ql exact` and `/ql atlas`. Use **Finish next** to act on the simulated route.
 4. To read the live quest log, type `/ql live`. Click **Replan** or let quest log events refresh the panel. Use `/ql from Abbey` to set a starting point or `/ql from auto` to use map position when available.
 
-Live mode plans stages for mapped quests already in the log. The offline scenario also demonstrates pickups and the dependency of quest 15 on turning in quest 7. Unmapped quests are listed separately. Waypoints and travel weights approximate Northshire, and the route omits combat, gathering and quest dialogue time. Client integration was tested against mock WoW APIs. A running Forever client is needed for live acceptance.
+Live mode plans stages for mapped quests already in the log. The offline scenario also demonstrates pickups and the dependency of quest 15 on turning in quest 7. Unmapped quests are listed separately. Waypoints and travel weights approximate Northshire, and the route omits combat, gathering and quest dialogue time. Client integration was tested against mock WoW APIs. Use the [live test checklist](docs/Live-WoW-test.md) to verify a running Forever client.
 
 ## Explain the result
 
@@ -23,7 +23,7 @@ From Gate, Atlas returns 315 s and Exact returns the model's 220 s minimum. The 
 
 - [Report](docs/Report.pdf) and [presentation](docs/Presentation.pdf)
 - [Class diagram and redraw version](docs/Class-diagram.pdf), [printable design defense](docs/Design-defense.pdf), and [speaker notes](docs/Demo-and-design.md)
-- Run `runtime\lua51.exe tests\test.lua` on Windows, or `lua tests/test.lua` with Lua 5.1. Ten suites cover planner correctness, all 384 Northshire start and stage combinations, and the game shell with mock APIs.
+- Run `runtime\lua51.exe tests\test.lua` on Windows, or `lua tests/test.lua` with Lua 5.1. Eleven suites cover planner correctness, all 384 Northshire start and stage combinations, and the game shell with mock APIs.
 - Rebuild the browser demo with `node offline/build-demo.cjs` on Windows with Node.js and the bundled Lua runtime.
 
 ## References and contributions
@@ -34,3 +34,7 @@ From Gate, Atlas returns 315 s and Exact returns the model's 220 s minimum. The 
 - Design vocabulary from the course Beamer decks, Alexander Shvets's *Dive Into Design Patterns*, and Harry Percival and Bob Gregory's *Architecture Patterns with Python*.
 
 Implementation and documentation were developed with AI assistance. Git history records the implementation, checkpoint and submission work. Course member names, IDs and individual contributions can be added here with the group's verified details.
+
+## Submission
+
+See [GitHub and GitHub Pages setup](docs/GitHub-submission.md). The private course cover sheet accompanies the ZIP.
