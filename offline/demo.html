@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuestLedger · Northshire route planner</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3eee4;color:#352f29;font:15px/1.5 'Segoe UI',Arial,sans-serif}header{background:#262f32;color:#fcf3df;padding:17px 5vw;font-size:22px;font-family:Georgia}main{max-width:1250px;margin:auto;padding:34px 5vw}h1,h2,p{margin:0}h1{font:normal clamp(36px,5vw,64px)/1.1 Georgia,serif;letter-spacing:-2px}h2{font:normal 25px/1.2 Georgia,serif}p{color:#5e625d}.intro{margin:10px 0 23px}.toolbar,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,select{border:1px solid #b6b5a7;background:#fffaf1;color:#34362d;border-radius:4px;font:inherit;padding:7px 13px;cursor:pointer}.primary{background:#445e4a;color:white}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}.map,.list{background:#fbf8f0;border:1px solid #ccc7b9;border-radius:7px;padding:19px}.map svg{width:100%;height:auto;max-height:300px;background:#e8e8d6;margin:10px 0}.map line{stroke:#abae97;stroke-width:3}.map line.used{stroke:#a36b39;stroke-width:5}.map circle{fill:#fbf6e6;stroke:#556653;stroke-width:2}.map circle.current{fill:#457456}.map text{font:13px 'Segoe UI',sans-serif;fill:#263c31;paint-order:stroke;stroke:#e8e8d6;stroke-width:3px}.summary{font-size:14px;margin:5px 0 12px}.rows{list-style:none;counter-reset:step;padding:0;margin:14px 0}.rows li{counter-increment:step;display:grid;grid-template-columns:22px 1fr auto;border-top:1px solid #ddd6c7;padding:5px 0;align-items:center;font-size:13px}.rows li:before{content:counter(step);font-family:Georgia}.rows small{color:#656758}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#6c674f;margin-bottom:6px}#timing{font-weight:bold}#walk{padding-left:20px}button:disabled{opacity:.5}details{margin-top:10px}@media(max-width:760px){.columns{grid-template-columns:1fr}.map svg{max-height:220px}}
+</style></head><body><header>QuestLedger</header><main><p class="eyebrow">World of Warcraft Forever · Offline demo</p><h1>Northshire quest route</h1><p class="intro">Plan three local quests. Complete a stage to move your character and recalculate the remaining route.</p>
+<div class="toolbar"><label>Start <select id="start"></select></label><label>Planner <select id="method"><option value="atlas">Atlas</option><option value="exact">Exact minimum</option></select></label><button id="reset">Reset scenario</button></div>
+<div class="columns"><section class="map"><p class="eyebrow">Travel graph</p><h2>Northshire Valley</h2><svg id="map" viewBox="0 0 440 265" role="img" aria-label="Diagram of six Northshire locations and the planned roads"></svg><p class="summary">Green marks your current position. Copper roads belong to the selected route. Edge weights are estimated walking seconds.</p><details><summary>Walking directions</summary><ol id="walk"></ol></details></section>
+<section class="list"><p class="eyebrow">Quest journal</p><h2>Remaining stages</h2><p id="timing" aria-live="polite"></p><ol class="rows" id="steps"></ol><div class="actions"><button class="primary" id="finish">Complete next stage</button></div></section></div><p id="message" role="status"></p></main>
+<script>
+const coords={Gate:[228,231],Abbey:[290,172],Eagan:[171,157],Clearing:[60,106],Camp:[217,78],Mine:[281,27]};
+const roads=[['Gate','Abbey'],['Gate','Eagan'],['Abbey','Eagan'],['Eagan','Clearing'],['Abbey','Camp'],['Clearing','Camp'],['Camp','Mine'],['Eagan','Camp']];
+const ids=[7,33,15],by=id=>document.getElementById(id);let state=[1,1,1],route,request=0;
+for(const place of Object.keys(coords))by('start').add(new Option(place,place));
+function svg(kind,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',kind);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;by('map').append(n);}
+function draw(){
+ by('map').replaceChildren();
+ for(const [a,b] of roads){const used=route.walk.some(e=>(e.from===a&&e.to===b)||(e.to===a&&e.from===b));
+ svg('line',{x1:coords[a][0],y1:coords[a][1],x2:coords[b][0],y2:coords[b][1],class:used?'used':''});}
+ for(const [name,[x,y]] of Object.entries(coords)){svg('circle',{cx:x,cy:y,r:7,class:name===by('start').value?'current':''});svg('text',{x:x+11,y:y+4},name);}
+}
+async function update(){
+ const n=++request;by('finish').disabled=true;
+ try{const r=await fetch('/route?'+new URLSearchParams({from:by('start').value,method:by('method').value,stages:state.join('')}));
+ if(!r.ok)throw Error(await r.text());const result=await r.json();if(n!==request)return;route=result;
+ by('timing').textContent='Atlas '+route.atlas+' s   /   Exact '+route.exact+' s   /   Gap '+(route.atlas-route.exact)+' s';
+ by('steps').replaceChildren();for(const s of route.steps){const row=document.createElement('li'),t=document.createElement('span'),time=document.createElement('small');t.textContent=s.name+' · '+s.stage+' at '+s.place;time.textContent=s.elapsed+' s';row.append(t,time);by('steps').append(row);}
+ by('walk').replaceChildren();for(const e of route.walk.filter(e=>e.cost>0)){const li=document.createElement('li');li.textContent=e.from+' to '+e.to+' ('+e.cost+' s)';by('walk').append(li);}
+ draw();by('message').textContent=route.steps.length?'Times cover travel on this six-location model.':'All selected quests are complete.';by('finish').disabled=!route.steps.length;
+ }catch(e){if(n===request)by('message').textContent=e.message;}
+}
+by('start').onchange=by('method').onchange=update;
+by('finish').onclick=()=>{const s=route.steps[0];state[ids.indexOf(s.id)]++;by('start').value=s.place;update();};
+by('reset').onclick=()=>{state=[1,1,1];by('start').value='Gate';by('method').value='atlas';update();};update();
+</script></body></html>
