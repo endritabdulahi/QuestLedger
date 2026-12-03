@@ -1,0 +1,10 @@
+PASS Atlas covers all five required directed edges on a branching graph
+PASS Three quests cover nine staged actions with strict prerequisites
+PASS Independent exact solver returns a known hand-calculated route
+PASS Exhaustively compare all 64 stage profiles at six starts
+PASS Disconnected objectives are reported
+PASS Duplicate locations remain distinct actions
+PASS Live tracker distinguishes ready, active, completed and unknown
+PASS Finishing each suggested stage eventually empties the demo
+PASS In-game shell loads, handles events and slash commands with mock APIs
+9 suites passed.

@@ -18,8 +18,12 @@ function draw(){
 }
 async function update(){
  const n=++request;by('finish').disabled=true;
- try{const r=await fetch('/route?'+new URLSearchParams({from:by('start').value,method:by('method').value,stages:state.join('')}));
- if(!r.ok)throw Error(await r.text());const result=await r.json();if(n!==request)return;route=result;
+ try{const from=by('start').value,method=by('method').value,stages=state.join('');
+ let result;
+ if(typeof classroomRoutes!=='undefined'){result=classroomRoutes[from+':'+stages+':'+method];}
+ else{const r=await fetch('/route?'+new URLSearchParams({from,method,stages}));
+ if(!r.ok)throw Error(await r.text());result=await r.json();}
+ if(n!==request)return;route=result;
  by('timing').textContent='Atlas '+route.atlas+' s   /   Exact '+route.exact+' s   /   Gap '+(route.atlas-route.exact)+' s';
  by('steps').replaceChildren();for(const s of route.steps){const row=document.createElement('li'),t=document.createElement('span'),time=document.createElement('small');t.textContent=s.name+' · '+s.stage+' at '+s.place;time.textContent=s.elapsed+' s';row.append(t,time);by('steps').append(row);}
  by('walk').replaceChildren();for(const e of route.walk.filter(e=>e.cost>0)){const li=document.createElement('li');li.textContent=e.from+' to '+e.to+' ('+e.cost+' s)';by('walk').append(li);}
