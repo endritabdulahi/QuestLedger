@@ -39,6 +39,32 @@ test("Exhaustively compare all 64 stage profiles at six starts",function()
         assert(#r.blocked==0 and r.cost>=Q.Planner.optimum(graph,start,qs,state))
     end end end end
 end)
+test("Exact route reconstructs legal stops and continuous shortest legs",function()
+    local stages={"pickup","objective","turnin"}
+    local byId={}
+    for _,q in ipairs(qs) do byId[q.id]=q end
+    for a=1,4 do for b=1,4 do for c=1,4 do for _,start in ipairs(Q.Catalog.placeOrder) do
+        local state={[7]=a,[33]=b,[15]=c}
+        local expected=12-a-b-c
+        local minimum,route=Q.Planner.optimum(graph,start,qs,state)
+        checkWalk(route,start)
+        assert(route.cost==minimum and #route.steps==expected and #route.blocked==0)
+        local place,elapsed,leg=start,0,1
+        for _,step in ipairs(route.steps) do
+            local q=byId[step.id]
+            assert(step.stage==stages[state[step.id]] and step.place==q[step.stage])
+            if step.stage=="pickup" and q.requires then assert(state[q.requires]==4) end
+            while elapsed<step.elapsed do
+                local edge=assert(route.walk[leg])
+                assert(edge.from==place and graph.edges[edge.id]==edge)
+                place,elapsed,leg=edge.to,elapsed+edge.cost,leg+1
+            end
+            assert(place==step.place and elapsed==step.elapsed)
+            Q.Tracker.advance(step,state)
+        end
+        assert(leg==#route.walk+1 and elapsed==minimum)
+    end end end end
+end)
 test("Disconnected objectives are reported",function()
     local g=Q.Graph.new();g:addNode("Start");g:addNode("Far")
     local q={{id=1,name="Far quest",objective="Far",turnin="Far"}}
