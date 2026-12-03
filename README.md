@@ -1,6 +1,6 @@
 # QuestLedger
 
-Project 2 for Software Engineering for AI. QuestLedger is a Lua quest tracker and route planner for WoW Forever. Its Northshire scenario covers Kobold Camp Cleanup (7), Wolves Across the Border (33), and Investigate Echo Ridge (15).
+QuestLedger is a Lua quest tracker and route planner for WoW Forever. Its Northshire scenario covers Kobold Camp Cleanup (7), Wolves Across the Border (33), and Investigate Echo Ridge (15).
 
 ## Run the offline demo
 
@@ -25,16 +25,3 @@ From Gate, Atlas returns 315 s and Exact returns the model's 220 s minimum. The 
 - [Class diagram and redraw version](docs/Class-diagram.pdf), [printable design defense](docs/Design-defense.pdf), and [speaker notes](docs/Demo-and-design.md)
 - Run `runtime\lua51.exe tests\test.lua` on Windows, or `lua tests/test.lua` with Lua 5.1. Eleven suites cover planner correctness, all 384 Northshire start and stage combinations, and the game shell with mock APIs.
 - Rebuild the browser demo with `node offline/build-demo.cjs` on Windows with Node.js and the bundled Lua runtime.
-
-## References and contributions
-
-- [Savaş Takan's Atlas implementation](https://github.com/savastakan/atlas) and [Atlas paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6099031).
-- [Wayfarer's Atlas add-on reference](https://github.com/tugra8005/wayfarers-atlas) and its [journey planner demonstration](https://claude.ai/artifact/WvbojRiKXpqAH34kraFgXh).
-- Forever quest data for [Kobold Camp Cleanup](https://www.wowhead.com/forever/quest=7/kobold-camp-cleanup), [Wolves Across the Border](https://www.wowhead.com/forever/quest=33/wolves-across-the-border), and [Investigate Echo Ridge](https://www.wowhead.com/forever/quest=15/investigate-echo-ridge).
-- Design vocabulary from the course Beamer decks, Alexander Shvets's *Dive Into Design Patterns*, and Harry Percival and Bob Gregory's *Architecture Patterns with Python*.
-
-Implementation and documentation were developed with AI assistance. Git history records the implementation, checkpoint and submission work. Course member names, IDs and individual contributions can be added here with the group's verified details.
-
-## Submission
-
-See [GitHub and GitHub Pages setup](docs/GitHub-submission.md). The private course cover sheet accompanies the ZIP.
