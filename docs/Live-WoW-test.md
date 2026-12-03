@@ -8,4 +8,4 @@ The project targets interface 16001. The in-game check is pending because the cl
 4. Complete the quest objective in the game. With the panel visible, confirm the next stage becomes turn-in. Turn the quest in and confirm it leaves the active route. If available, accept quest 15 (Investigate Echo Ridge) and check that it appears.
 5. Record the client build, supported quest and result for each step. If a step fails, capture the on-screen message and any Lua error.
 
-The mock-client and offline planner tests accompany this checklist. Use the live run to verify actual client behavior.
+The offline lifecycle test passed with simulated WoW `QUEST_LOG_UPDATE` events and a mock quest log. Quest 7 appeared as an objective after acceptance, changed to turn-in after objective completion, and left the tracker on turn-in. See [the event replay](../Open-Quest-Event-Demo.html) and [the captured test output](../tests/simulated-quest-verification.txt).

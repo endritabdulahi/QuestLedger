@@ -1,0 +1,30 @@
+=== Before acceptance ===
+LIVE    Gate (manual)
+Atlas travel estimate: 0 s
+
+No active mapped quests in this log.
+
+Coverage: Northshire quests 7, 33 and 15.
+=== Quest accepted ===
+LIVE    Gate (manual)
+Atlas travel estimate: 94 s
+
+1. Kobold Camp Cleanup  /  objective  /  Camp  (+50s)
+2. Kobold Camp Cleanup  /  turnin  /  Abbey  (+94s)
+
+Coverage: Northshire quests 7, 33 and 15.
+=== Objective complete ===
+LIVE    Gate (manual)
+Atlas travel estimate: 12 s
+
+1. Kobold Camp Cleanup  /  turnin  /  Abbey  (+12s)
+
+Coverage: Northshire quests 7, 33 and 15.
+=== Quest turned in ===
+LIVE    Gate (manual)
+Atlas travel estimate: 0 s
+
+No active mapped quests in this log.
+
+Coverage: Northshire quests 7, 33 and 15.
+PASS: simulated quest lifecycle refreshed the add-on panel after each event.

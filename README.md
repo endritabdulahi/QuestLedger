@@ -4,6 +4,8 @@ QuestLedger is a Lua quest tracker and route planner for WoW Forever. Its Norths
 
 ## Run the offline demo
 
+Open [Open-Quest-Event-Demo.html](Open-Quest-Event-Demo.html) and use **Accept quest**, **Complete objective**, and **Turn in quest**. This browser replay shows the Lua add-on's captured responses to simulated WoW `QUEST_LOG_UPDATE` events for Kobold Camp Cleanup (quest 7). At a fixed Gate start, the Atlas route goes from Camp → Abbey (94 s total) to Abbey (12 s), then clears (0 s). Live WoW Forever verification is pending.
+
 Extract the ZIP. Open **Open-Demo.html** in a browser. Choose **Atlas** or **Exact minimum**, then use **Complete next stage** to update the route. Use **Reset scenario** to restore all nine stages. This page uses route output exported by the same Lua planner in the add-on.
 
 On Windows x64, **Start-Demo.cmd** runs the Lua planner interactively. Press Enter to finish the next stage, `x` to switch method, `w` to print the travel edges, `r` to reset and `q` to quit. The bundled Lua 5.1.5 runtime includes its license. With another Lua 5.1 installation, run `lua offline/demo.lua` from the project directory.
@@ -24,4 +26,5 @@ From Gate, Atlas returns 315 s and Exact returns the model's 220 s minimum. The 
 - [Report](docs/Report.pdf) and [presentation](docs/Presentation.pdf)
 - [Class diagram and redraw version](docs/Class-diagram.pdf), [printable design defense](docs/Design-defense.pdf), and [speaker notes](docs/Demo-and-design.md)
 - Run `runtime\lua51.exe tests\test.lua` on Windows, or `lua tests/test.lua` with Lua 5.1. Eleven suites cover planner correctness, all 384 Northshire start and stage combinations, and the game shell with mock APIs.
+- Run `runtime\lua51.exe tests\simulated-quest.lua` (or `lua tests/simulated-quest.lua` with Lua 5.1) to reproduce the quest lifecycle test. The harness loads the add-on manifest, dispatches each simulated event, and checks the text written to the panel.
 - Rebuild the browser demo with `node offline/build-demo.cjs` on Windows with Node.js and the bundled Lua runtime.

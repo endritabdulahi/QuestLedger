@@ -7,6 +7,7 @@
 3. **From arcs to stages.** Draw a zero-cost loop at Abbey with the current quest stage as its ID. Road edges cost time. Atlas selects an eligible-stage chain, favoring coverage and then lower cost, and repeats after updating the stage state.
 4. **Exact finds 220 s.** Compare both methods on the untouched Gate scenario. Switch from Atlas to Exact and identify the change in ordering. The 95-second difference is a model result. Describe Floyd–Warshall travel legs and memoized enumeration of legal actions.
 5. **Finish and replan.** Finish one action, check the changed start and next stop, reset, and note that the game shell reads quest updates in live mode. A mock client exercised slash commands and the event handler. Model travel costs exclude time spent on objectives.
+6. **Replay simulated game events.** Open [Open-Quest-Event-Demo.html](../Open-Quest-Event-Demo.html). Accept quest 7 to see Camp followed by Abbey (94 s from Gate), complete the objective to see Abbey only (12 s), and turn in to clear the tracker and route. The replay uses output captured from the add-on after simulated `QUEST_LOG_UPDATE` events. Live WoW Forever verification is pending.
 
 ## Diagram to redraw
 
